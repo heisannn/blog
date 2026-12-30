@@ -8,7 +8,7 @@ export async function getStaticPaths() {
   return [
     { params: { slug: "home" }, props: { title: SITE_TITLE, author: "heisannn" } },
     ...posts.map(({ id, data }) => ({
-      params: { slug: `blog/${id}` },
+      params: { slug: `articles/${id}` },
       props: { title: data.title, author: SITE_TITLE, date: data.pubDate },
     })),
   ];

@@ -64,7 +64,7 @@ const posts = (await getCollection("blog")).sort(
         <ul>
           {posts.map((post) => (
             <li>
-              <a href={`/blog/${post.id}/`}>
+              <a href={`/articles/${post.id}/`}>
                 <span class="date">
                   <FormattedDate date={post.data.pubDate} />
                 </span>
