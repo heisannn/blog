@@ -1,0 +1,90 @@
+---
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+interface Props {
+  price: number;
+  date: string;
+  store: string;
+  href: string;
+  product?: { name: string; image: ImageMetadata };
+}
+
+const { price, date, store, href, product } = Astro.props;
+const purchaseDate = new Date(date).toLocaleDateString("ja-JP", {
+  dateStyle: "long",
+  timeZone: "Asia/Tokyo",
+});
+---
+
+<div class:list={["purchase", { card: product }]}>
+  {product && <Image src={product.image} width={240} alt="" loading="lazy" />}
+  <div class="details">
+    {product && <b>{product.name}</b>}
+    <strong>¥{price.toLocaleString("ja-JP")}</strong>
+    <time datetime={date}>{purchaseDate}購入</time>
+    <a href={href}>
+      {product ? `${store}で見る` : store}
+      {product && <span class="sr-only">（{product.name}）</span>}
+      <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  strong {
+    color: var(--foreground);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  .card {
+    position: relative;
+    display: grid;
+    grid-template-columns: clamp(4.5rem, 20vw, 7rem) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(0.75rem, 3vw, 1.25rem);
+    margin: 1rem 0;
+    padding: clamp(0.75rem, 2vw, 1rem);
+    border: 1px solid var(--divider);
+    border-radius: 0.6rem;
+    background: color-mix(in srgb, var(--divider) 20%, var(--background));
+  }
+  .card img {
+    box-sizing: border-box;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    padding: 0.35rem;
+    background: white;
+    border-radius: 0.35rem;
+  }
+  .card b {
+    width: 100%;
+    font-size: 1rem;
+    color: var(--heading);
+    line-height: 1.45;
+  }
+  .card a {
+    width: 100%;
+    text-decoration: none;
+  }
+  .card a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .card:is(:hover, :focus-within) {
+    border-color: var(--highlight);
+  }
+</style>

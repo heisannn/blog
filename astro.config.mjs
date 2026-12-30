@@ -1,35 +1,79 @@
 // @ts-check
 
+import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import { defineConfig, fontProviders } from "astro/config";
+import { defineConfig } from "astro/config";
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://example.com",
   integrations: [mdx(), sitemap()],
-  fonts: [
-    {
-      provider: fontProviders.local(),
-      name: "Atkinson",
-      cssVariable: "--font-atkinson",
-      fallbacks: ["sans-serif"],
-      options: {
-        variants: [
-          {
-            src: ["./src/assets/fonts/atkinson-regular.woff"],
-            weight: 400,
-            style: "normal",
-            display: "swap",
+  markdown: {
+    processor: satteri({
+      hastPlugins: [
+        satteriHeadingIdsPlugin(),
+        {
+          name: "link-heading-text",
+          element: {
+            filter: ["h1", "h2", "h3", "h4", "h5", "h6"],
+            visit(node, ctx) {
+              const id = node.properties?.id;
+              if (!id || id === "footnote-label") return;
+              /** @type {typeof node.children} */
+              const children = [];
+              /** @type {typeof node.children} */
+              const content = [
+                {
+                  type: "element",
+                  tagName: "span",
+                  properties: { className: ["heading-prefix"], "aria-hidden": "true" },
+                  children: [{ type: "text", value: "#".repeat(Number(node.tagName[1])) }],
+                },
+              ];
+              function flushLink() {
+                if (!content.length) return;
+                children.push({
+                  type: "element",
+                  tagName: "a",
+                  properties: {
+                    className: ["heading-link"],
+                    href: `#${id}`,
+                    "aria-label": `Link to ${ctx.textContent(node)}`,
+                  },
+                  children: content.splice(0),
+                });
+              }
+              for (const child of node.children) {
+                if (child.type === "element" && child.tagName === "a") {
+                  flushLink();
+                  children.push(child);
+                } else {
+                  content.push(child);
+                }
+              }
+              flushLink();
+              ctx.setField(node, "children", children);
+            },
           },
-          {
-            src: ["./src/assets/fonts/atkinson-bold.woff"],
-            weight: 700,
-            style: "normal",
-            display: "swap",
-          },
+        },
+      ],
+    }),
+    shikiConfig: {
+      theme: {
+        name: "ashes",
+        type: "dark",
+        colors: { "editor.background": "#1c2023", "editor.foreground": "#c7ccd1" },
+        tokenColors: [
+          { scope: "comment", settings: { foreground: "#95aec7", fontStyle: "italic" } },
+          { scope: "keyword, storage", settings: { foreground: "#ae95c7" } },
+          { scope: "string", settings: { foreground: "#aec795" } },
+          { scope: "constant", settings: { foreground: "#c7c795" } },
+          { scope: "entity.name.function, support.function", settings: { foreground: "#95aec7" } },
+          { scope: "entity.name.type, support.type", settings: { foreground: "#95c7ae" } },
+          { scope: "entity.name.tag, variable", settings: { foreground: "#c79595" } },
         ],
       },
     },
-  ],
+  },
 });

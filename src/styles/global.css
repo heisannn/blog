@@ -5,33 +5,38 @@
  */
 
 :root {
-  --accent: #2337ff;
-  --accent-dark: #000d8a;
-  --black: 15, 18, 25;
-  --gray: 96, 115, 159;
-  --gray-light: 229, 233, 240;
-  --gray-dark: 34, 41, 57;
-  --gray-gradient: rgba(var(--gray-light), 50%), #fff;
-  --box-shadow:
-    0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
-    0 16px 32px rgba(var(--gray), 33%);
+  color-scheme: dark;
+  --background: #1c2023;
+  --foreground: #c7ccd1;
+  --heading: #f3f4f5;
+  --divider: #44484b;
+  --accent: #95aec7;
+  --highlight: #95c7ae;
+  --muted: color-mix(in srgb, var(--foreground) 72%, var(--divider));
+  background: var(--background);
+  color: var(--foreground);
+}
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
 }
 body {
-  font-family: var(--font-atkinson);
+  --content-width: min(720px, 100% - 2em);
+  font-family: "IBM Plex Sans JP", sans-serif;
   margin: 0;
   padding: 0;
   text-align: left;
-  background: linear-gradient(var(--gray-gradient)) no-repeat;
-  background-size: 100% 600px;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  color: rgb(var(--gray-dark));
-  font-size: 20px;
+  font-size: 1.125rem;
   line-height: 1.7;
 }
 main {
-  width: 720px;
-  max-width: calc(100% - 2em);
+  width: var(--content-width);
   margin: auto;
   padding: 3em 1em;
 }
@@ -42,23 +47,27 @@ h4,
 h5,
 h6 {
   margin: 0 0 0.5rem 0;
-  color: rgb(var(--black));
-  line-height: 1.2;
+  color: var(--heading);
+  line-height: 1.4;
+  text-wrap: balance;
 }
 h1 {
-  font-size: 3.052em;
+  font-size: clamp(1.625rem, 1.25rem + 1.5vw, 2rem);
 }
 h2 {
-  font-size: 2.441em;
+  font-size: clamp(1.375rem, 1.125rem + 1vw, 1.625rem);
 }
 h3 {
-  font-size: 1.953em;
+  font-size: clamp(1.25rem, 1.125rem + 0.5vw, 1.375rem);
 }
 h4 {
-  font-size: 1.563em;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
 }
 h5 {
-  font-size: 1.25em;
+  font-size: 1em;
+}
+h6 {
+  font-size: 1rem;
 }
 strong,
 b {
@@ -68,13 +77,17 @@ a {
   color: var(--accent);
 }
 a:hover {
-  color: var(--accent);
+  color: var(--highlight);
 }
 p {
   margin-bottom: 1em;
 }
 .prose p {
-  margin-bottom: 2em;
+  margin-block: 1.125em;
+  line-height: 1.62;
+}
+.prose p + :is(h2, h3, h4, h5, h6) {
+  margin-top: 1.875rem;
 }
 textarea {
   width: 100%;
@@ -85,18 +98,37 @@ input {
 }
 table {
   width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  border-bottom: 1px solid var(--divider);
+  padding: 0.4em;
+}
+mark {
+  background: #c7c795;
+  color: var(--background);
 }
 img {
   max-width: 100%;
   height: auto;
   border-radius: 8px;
 }
+pre,
+code,
+kbd,
+samp {
+  font-family: "IBM Plex Mono", "IBM Plex Sans JP", monospace;
+}
 code {
   padding: 2px 5px;
-  background-color: rgb(var(--gray-light));
+  background-color: var(--divider);
+  color: var(--heading);
   border-radius: 2px;
 }
 pre {
+  border: 1px solid var(--divider);
+  overflow-x: auto;
   padding: 1.5em;
   border-radius: 8px;
 }
@@ -107,15 +139,16 @@ blockquote {
   border-left: 4px solid var(--accent);
   padding: 0 0 0 20px;
   margin: 0;
-  font-size: 1.333em;
+  font-size: 1em;
 }
 hr {
   border: none;
-  border-top: 1px solid rgb(var(--gray-light));
+  border-top: 1px solid var(--divider);
 }
 @media (max-width: 720px) {
   body {
-    font-size: 18px;
+    --content-width: min(720px, 100% - 2em);
+    font-size: 1rem;
   }
   main {
     padding: 1em;
