@@ -2,7 +2,7 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import "../styles/global.css";
-import { SITE_TITLE } from "../consts";
+import { SITE_TITLE, WEB_ANALYTICS_TOKEN } from "../consts";
 
 interface Props {
   title: string;
@@ -66,3 +66,13 @@ const pageTitle = article ? `${title} | ${canonicalURL.host}` : title;
 
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
+
+<!-- Cloudflare Web Analytics -->
+{import.meta.env.PROD && (
+  <script
+    is:inline
+    type="module"
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })}
+  />
+)}
