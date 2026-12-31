@@ -87,10 +87,18 @@ const speculationRules = JSON.stringify({
 
 <!-- Cloudflare Web Analytics -->
 {import.meta.env.PROD && (
-  <script
-    is:inline
-    type="module"
-    src="https://static.cloudflareinsights.com/beacon.min.js"
-    data-cf-beacon={JSON.stringify({ token: WEB_ANALYTICS_TOKEN })}
-  />
+  <script is:inline define:vars={{ cfBeacon: JSON.stringify({ token: WEB_ANALYTICS_TOKEN }) }}>
+    const loadBeacon = () => {
+      const script = document.createElement("script");
+      script.type = "module";
+      script.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      script.dataset.cfBeacon = cfBeacon;
+      document.head.appendChild(script);
+    };
+    if (document.prerendering) {
+      document.addEventListener("prerenderingchange", loadBeacon, { once: true });
+    } else {
+      loadBeacon();
+    }
+  </script>
 )}
