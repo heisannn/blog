@@ -1,15 +1,24 @@
 ---
+import type { MarkdownHeading } from "astro";
 import type { CollectionEntry } from "astro:content";
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
 import FormattedDate from "../components/FormattedDate.astro";
 import Header from "../components/Header.astro";
+import TableOfContents from "../components/TableOfContents.astro";
 import { excerpt } from "../utils/excerpt";
 
-type Props = CollectionEntry<"blog">["data"] & { ogImage: string };
+type Props = CollectionEntry<"blog">["data"] & {
+  ogImage: string;
+  headings: MarkdownHeading[];
+};
 
 const { title, description, pubDate, updatedDate, ogImage } = Astro.props;
 const ogDescription = excerpt(await Astro.slots.render("default")) || description;
+const headings = Astro.props.headings
+  .filter(({ depth, slug }) => (depth === 2 || depth === 3) && slug !== "footnote-label")
+  // The link-heading-text plugin in astro.config.mjs prepends one "#" per level to the text.
+  .map((heading) => ({ ...heading, text: heading.text.slice(heading.depth) }));
 ---
 
 <html lang={Astro.props.lang}>
@@ -22,6 +31,9 @@ const ogDescription = excerpt(await Astro.slots.render("default")) || descriptio
       article={{ pubDate, updatedDate }}
     />
     <style>
+      main {
+        position: relative;
+      }
       .prose :global(.heading-link) {
         color: inherit;
         text-decoration: none;
@@ -76,8 +88,10 @@ const ogDescription = excerpt(await Astro.slots.render("default")) || descriptio
           </h1>
           <hr />
         </div>
+        {headings.length > 0 && <TableOfContents headings={headings} variant="collapsible" />}
         <slot />
       </article>
+      {headings.length > 0 && <TableOfContents headings={headings} variant="sidebar" />}
     </main>
     <Footer />
   </body>

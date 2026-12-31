@@ -1,0 +1,172 @@
+---
+import type { MarkdownHeading } from "astro";
+
+interface Props {
+  headings: MarkdownHeading[];
+  variant: "sidebar" | "collapsible";
+}
+
+const { headings, variant } = Astro.props;
+const Wrapper = variant === "sidebar" ? "div" : "details";
+---
+
+<nav class={variant} aria-label="目次" lang="ja">
+  <Wrapper class="wrapper">
+    {variant === "collapsible" && <summary>目次</summary>}
+    <ol>
+      {headings.map(({ depth, slug, text }) => (
+        <li>
+          <a href={`#${slug}`} class:list={{ nested: depth > 2 }}>
+            {text}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </Wrapper>
+</nav>
+
+<style>
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--divider);
+  }
+  a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.5rem 0 0.5rem 0.875rem;
+    border-left: 2px solid transparent;
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-decoration: none;
+  }
+  a.nested {
+    padding-left: 1.75rem;
+    color: var(--muted);
+  }
+  a:hover,
+  a[aria-current] {
+    color: var(--highlight);
+  }
+  a[aria-current] {
+    border-left-color: var(--highlight);
+  }
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .sidebar {
+    display: none;
+  }
+  .sidebar .wrapper {
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .sidebar a {
+    padding-block: 0.1875rem;
+    font-size: 0.8125rem;
+  }
+
+  .collapsible {
+    margin-bottom: 1.5rem;
+  }
+  .collapsible .wrapper {
+    border: 1px solid var(--divider);
+    border-radius: 8px;
+  }
+  .collapsible ol {
+    margin: 0.25rem 0.875rem 0.875rem;
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.875rem;
+    color: var(--heading);
+    font-size: 0.9375rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  details[open] > summary::after {
+    transform: translateY(2px) rotate(225deg);
+  }
+
+  /* Narrowest viewport where the sidebar fits beside the centered article. */
+  @media (min-width: 1240px) {
+    .sidebar {
+      display: block;
+      position: absolute;
+      inset-block: 3em;
+      left: calc(100% + 0.5rem);
+      width: min(17rem, 50vw - 100% / 2 - 2.5rem);
+    }
+    .collapsible {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const list = document.querySelector<HTMLElement>(".sidebar .wrapper");
+  const entries = Array.from(list?.querySelectorAll("a") ?? []).flatMap((link) => {
+    const heading = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    return heading ? [{ link, heading }] : [];
+  });
+
+  function currentEntry() {
+    const passed = entries.findLastIndex(
+      ({ heading }) => heading.getBoundingClientRect().top <= 32,
+    );
+    const { scrollHeight, clientHeight } = document.documentElement;
+    if (window.scrollY + clientHeight < scrollHeight - 2) return entries[passed];
+    // The last headings can't scroll up to the top, so trust the clicked link there.
+    const clicked = entries.findIndex(({ link }) => link.hash === location.hash);
+    return clicked >= Math.max(passed, 0) ? entries[clicked] : entries.at(-1);
+  }
+
+  function update() {
+    if (!list?.offsetParent) return;
+    const link = currentEntry()?.link;
+    for (const entry of entries) {
+      if (entry.link !== link) entry.link.removeAttribute("aria-current");
+    }
+    if (!link || link.hasAttribute("aria-current")) return;
+    link.setAttribute("aria-current", "location");
+
+    const margin = 60;
+    const view = list.getBoundingClientRect();
+    const { top, bottom } = link.getBoundingClientRect();
+    if (bottom > view.bottom - margin) list.scrollTop += bottom - view.bottom + margin;
+    else if (top < view.top + margin) list.scrollTop -= view.top + margin - top;
+  }
+
+  if (entries.length) {
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(update);
+    };
+    for (const event of ["scroll", "resize", "hashchange"]) {
+      window.addEventListener(event, schedule, { passive: true });
+    }
+    schedule();
+  }
+</script>
