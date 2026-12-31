@@ -8,6 +8,12 @@ import { defineConfig } from "astro/config";
 // https://astro.build/config
 export default defineConfig({
   site: "https://blog.heisannn.dev",
+  // Fallback for browsers without Speculation Rules support (e.g. Safari, Firefox).
+  // Relies on HTML max-age in public/_headers to avoid duplicate hover requests in Chromium.
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
   integrations: [mdx(), sitemap()],
   markdown: {
     processor: satteri({
